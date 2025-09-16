@@ -65,7 +65,7 @@ export default function TaskForm({ onAddTask }) {
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  onKeyPress={handleKeyPress}
+                  onKeyDown={handleKeyPress}
                   placeholder="Task description (optional)..."
                   rows={3}
                   className="w-full px-4 py-3 bg-gray-900 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary transition-colors resize-none"
