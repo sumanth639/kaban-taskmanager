@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Circle, Clock, CheckCircle } from 'lucide-react';
+import { Circle, Clock, CheckCircle, Trash2 } from 'lucide-react';
 import { StorageManager } from '../utils/StorageManager';
 import TaskForm from './TaskForm';
 import KanbanColumn from './KanbanColumn';
@@ -9,6 +9,7 @@ export default function KanbanBoard() {
   
   const [tasks, setTasks] = useState(StorageManager.getTasks());
   const [draggedTask, setDraggedTask] = useState(null);
+  const [isOverDelete, setIsOverDelete] = useState(false);
 
   useEffect(() => {
     setTasks(StorageManager.getTasks());
@@ -37,6 +38,24 @@ export default function KanbanBoard() {
     );
   };
 
+  const handleDeleteDragOver = (e) => {
+    e.preventDefault();
+    if (!draggedTask) return;
+    setIsOverDelete(true);
+  };
+
+  const handleDeleteDragLeave = () => {
+    setIsOverDelete(false);
+  };
+
+  const handleDeleteDrop = (e) => {
+    e.preventDefault();
+    if (!draggedTask) return;
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== draggedTask.id));
+    setDraggedTask(null);
+    setIsOverDelete(false);
+  };
+
   const columns = [
     { status: 'todo', title: 'To Do', icon: Circle },
     { status: 'inprogress', title: 'In Progress', icon: Clock },
@@ -58,6 +77,22 @@ export default function KanbanBoard() {
         </motion.div>
         <div className="mb-8">
           <TaskForm onAddTask={handleAddTask} />
+        </div>
+        {/* Delete Drop Zone */}
+        <div
+          onDragOver={handleDeleteDragOver}
+          onDragLeave={handleDeleteDragLeave}
+          onDrop={handleDeleteDrop}
+          className={`mb-6 rounded-lg border transition-all duration-200 ${
+            isOverDelete ? 'border-red-500 bg-red-500/10' : 'border-gray-800 bg-gray-900'
+          }`}
+        >
+          <div className="flex items-center justify-center gap-3 py-3">
+            <Trash2 className={`w-5 h-5 ${isOverDelete ? 'text-red-400' : 'text-gray-400'}`} />
+            <span className={`text-sm ${isOverDelete ? 'text-red-300' : 'text-gray-400'}`}>
+              Drag here to delete task
+            </span>
+          </div>
         </div>
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 overflow-x-auto pb-6">
           {columns.map((column, index) => (
